@@ -5,6 +5,7 @@ import java.util.Date;
 import java.util.List;
 
 import domain.Sale;
+import domain.Seller;
 import exceptions.FileNotUploadedException;
 import exceptions.MustBeLaterThanTodayException;
 import exceptions.SaleAlreadyExistException;
@@ -64,6 +65,22 @@ public interface BLFacade  {
 		
 	@WebMethod public Image downloadImage(String imageName);
 	
-
+	
+	@WebMethod public Seller isLogged(String email, String pass);	
+	
+	@WebMethod public Seller register(String email, String log, String pass);
+	
+	
+	@WebMethod public List<Sale> getFavorites(String email);
+	
+	@WebMethod public void addFavorite(String email, Sale sale);
+	
+	@WebMethod public boolean isFavorite(String email, Sale s);
+	
+	@WebMethod public void removeFavorite(String email, Sale s);
+	
+	@WebMethod public void buySale(Sale s, String sellerEmail);
+	
+	@WebMethod public List<Sale> getPurchasedSales(String email);
 	
 }

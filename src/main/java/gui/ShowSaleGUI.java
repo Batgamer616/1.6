@@ -45,12 +45,21 @@ public class ShowSaleGUI extends JFrame {
 	private JLabel statusField=new JLabel();
 	private JFrame thisFrame;
 	
-	public ShowSaleGUI(Sale sale) { 
+	private String sellerMail;
+	private JButton btnFavorite = new JButton();
+	private JButton btnBuy = new JButton();
+	
+	private boolean isPurchased;
+	
+	public ShowSaleGUI(Sale sale, String email, boolean isPurchased) { 
+		this.sellerMail=email;
+		this.isPurchased = isPurchased;
 		thisFrame=this; 
-		this.setVisible(true);
+
 		this.getContentPane().setLayout(null);
-		this.setSize(new Dimension(604, 370));
-		//this.setTitle(ResourceBundle.getBundle("Etiquetas").getString("CreateProductGUI.CreateProduct"));
+		this.setSize(new Dimension(700, 500));
+		this.setLocationRelativeTo(null);
+
 
 		fieldTitle.setText(sale.getTitle());
 		fieldDescription.setText(sale.getDescription());
@@ -67,7 +76,7 @@ public class ShowSaleGUI extends JFrame {
 
 		
 		scrollPaneEvents.setBounds(new Rectangle(25, 44, 346, 116));
-		jButtonClose.setBounds(new Rectangle(16, 268, 114, 30));
+		jButtonClose.setBounds(new Rectangle(16, 350, 100, 30));
 		jButtonClose.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				thisFrame.setVisible(false);			}
@@ -110,13 +119,60 @@ public class ShowSaleGUI extends JFrame {
 		fieldDescription.setColumns(10);
 		
 		panel_1 = new JPanel();
-		panel_1.setBounds(318, 166, 180, 160);
+		panel_1.setBounds(420, 166, 180, 160);
 		getContentPane().add(panel_1);
 		
 		labelStatus.setFont(new Font("Lucida Grande", Font.BOLD, 13));
 		labelStatus.setBounds(37, 231, 289, 16);
 		getContentPane().add(labelStatus);
 		
+		if (sellerMail != null && !sellerMail.equals("") && !isPurchased) {
+		    BLFacade facade = MainGUI.getBusinessLogic();
+		    
+		    boolean isonFavs = facade.isFavorite(sellerMail, sale);
+		    updateFavoriteButton(isonFavs); 
+
+		    btnFavorite.setBounds(new Rectangle(125, 350, 280, 30));
+		    this.getContentPane().add(btnFavorite);
+
+		    btnFavorite.addActionListener(new ActionListener() {
+		        public void actionPerformed(ActionEvent e) {
+		            try {
+		                if (facade.isFavorite(sellerMail, sale)) {
+		                    facade.removeFavorite(sellerMail, sale);
+		                    updateFavoriteButton(false); 
+		                } else {
+		                    facade.addFavorite(sellerMail, sale);
+		                    updateFavoriteButton(true); 
+		                }
+		                
+		                btnFavorite.revalidate();
+		                btnFavorite.repaint();
+		                
+		            } catch (Exception ex) {
+		                ex.printStackTrace();
+		            }
+		        }
+		    });
+		    
+		    JButton btnBuy = new JButton(ResourceBundle.getBundle("Etiquetas").getString("ShowSaleGUI.Buy"));
+
+		    btnBuy.setBounds(new Rectangle(415, 350, 130, 30));
+		    btnBuy.setBackground(Color.ORANGE);
+		    this.getContentPane().add(btnBuy);
+
+		    btnBuy.addActionListener(new ActionListener() {
+		        public void actionPerformed(ActionEvent e) {
+		            try {
+		                facade.buySale(sale,sellerMail);
+		                thisFrame.dispose();
+ 
+		            } catch (Exception ex) {
+		                ex.printStackTrace();
+		            }
+		        }
+		    });
+		}
 		
 		BLFacade facade = MainGUI.getBusinessLogic();
 		String file=sale.getFile();
@@ -130,8 +186,21 @@ public class ShowSaleGUI extends JFrame {
 		statusField = new JLabel(Utils.getStatus(sale.getStatus())); 
 		statusField.setBounds(137, 191, 92, 16);
 		getContentPane().add(statusField);
+		this.revalidate();
+        this.repaint(); 
 		setVisible(true);
-	}	 
+	}	
+	
+	private void updateFavoriteButton(boolean isFavorite) {
+	    if (isFavorite) {
+	        btnFavorite.setText(ResourceBundle.getBundle("Etiquetas").getString("ShowSaleGUI.RemoveFavorite"));
+	        btnFavorite.setBackground(Color.RED); 
+	    } else {
+	        btnFavorite.setText(ResourceBundle.getBundle("Etiquetas").getString("ShowSaleGUI.AddFavorite"));
+	        btnFavorite.setBackground(Color.GREEN);
+	    }
+	}
+	
 	public BufferedImage rescale(BufferedImage originalImage)
     {
         BufferedImage resizedImage = new BufferedImage(baseSize, baseSize, BufferedImage.TYPE_INT_RGB);

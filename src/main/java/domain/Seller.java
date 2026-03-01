@@ -24,17 +24,34 @@ public class Seller implements Serializable {
 	@Id 
 	private String email;
 	private String name; 
+	private String pass;
 	@XmlIDREF
 	@OneToMany(fetch=FetchType.EAGER, cascade=CascadeType.PERSIST)
 	private List<Sale> sales=new ArrayList<Sale>();
 
+	
+	@XmlIDREF
+	@OneToMany(fetch=FetchType.EAGER, cascade=CascadeType.PERSIST)
+	private List<Sale> favorite=new ArrayList<Sale>();
+	
+	@XmlIDREF
+	@OneToMany(fetch=FetchType.EAGER, cascade=CascadeType.PERSIST)
+	private List<Sale> purchasedSales=new ArrayList<Sale>();
+	
 	public Seller() {
 		super();
+		this.sales = new ArrayList<Sale>();
+	    this.favorite = new ArrayList<Sale>();
+	    this.purchasedSales = new ArrayList<Sale>();
 	}
 
-	public Seller(String email, String name) {
+	public Seller(String email, String name, String pass) {
 		this.email = email;
 		this.name = name;
+		this.pass = pass;
+		this.sales = new ArrayList<Sale>();
+	    this.favorite = new ArrayList<Sale>();
+	    this.purchasedSales = new ArrayList<Sale>();
 	}
 	
 	
@@ -54,7 +71,12 @@ public class Seller implements Serializable {
 		this.name = name;
 	}
 	
-
+	public List<Sale> getSales() {
+	    if (this.sales == null) {
+	        this.sales = new ArrayList<Sale>();
+	    }
+	    return this.sales;
+	}
 	
 	
 	public String toString(){
@@ -77,10 +99,15 @@ public class Seller implements Serializable {
 
 	public Sale addSale(String title, String description, int status, float price,  Date pubDate, File file)  {
 		
-		Sale sale=new Sale(title, description, status, price,  pubDate, file, this);
-        sales.add(sale);
-        return sale;
+		if (this.sales == null) {
+	        this.sales = new ArrayList<Sale>();
+	    }
+	    Sale s = new Sale(title, description, status, price, pubDate, file, this);
+	    this.sales.add(s);
+	    return s;
 	}
+	
+	
 	/**
 	 * This method checks if the ride already exists for that driver
 	 * 
@@ -90,11 +117,44 @@ public class Seller implements Serializable {
 	 * @return true if the ride exists and false in other case
 	 */
 	public boolean doesSaleExist(String title)  {	
-		for (Sale s:sales)
-			if ( s.getTitle().compareTo(title)==0 )
-			 return true;
-		return false;
+	    if (this.sales == null) {
+	        this.sales = new ArrayList<Sale>();
+	        return false;
+	    }
+	    
+	    for (int i = 0; i < this.sales.size(); i++) {
+	        Sale s = this.sales.get(i);
+	        if (s != null && s.getTitle() != null && s.getTitle().equals(title)) {
+	            return true;
+	        }
+	    }
+	    return false;
 	}
+	
+	public void addFavorite(Sale sale) {
+		if (this.favorite == null) {
+	        this.favorite = new ArrayList<Sale>();
+	    }
+	    if (!favorite.contains(sale)) {
+	        favorite.add(sale);
+	    }
+	}
+
+	public List<Sale> getFavorites() {
+		if (this.favorite == null) {
+	        this.favorite = new ArrayList<Sale>();
+	    }
+	    return favorite;
+	}
+	
+	public List<Sale> getPurchasedSales() {
+        if (this.purchasedSales == null) this.purchasedSales = new ArrayList<Sale>();
+        return purchasedSales;
+    }
+
+    public void addPurchasedSale(Sale sale) {
+        this.getPurchasedSales().add(sale);
+    }
 		
 	@Override
 	public boolean equals(Object obj) {

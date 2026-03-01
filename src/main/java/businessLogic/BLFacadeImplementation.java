@@ -8,6 +8,7 @@ import javax.jws.WebService;
 
 import dataAccess.DataAccess;
 import domain.Sale;
+import domain.Seller;
 import exceptions.FileNotUploadedException;
 import exceptions.MustBeLaterThanTodayException;
 import exceptions.SaleAlreadyExistException;
@@ -78,11 +79,10 @@ public class BLFacadeImplementation  implements BLFacade {
 		return dbManager.getFile(fileName);
 	}
 
-    
+
 	public void close() {
 		DataAccess dB4oManager=new DataAccess();
 		dB4oManager.close();
-
 	}
 
 	/**
@@ -107,6 +107,44 @@ public class BLFacadeImplementation  implements BLFacade {
         return null;
     }
 
+    @WebMethod public Seller isLogged(String mail, String pass) {
+    	dbManager.open();
+		Seller  b=dbManager.isLogged(mail,pass);
+		dbManager.close();
+		return b;
+    }
+	@WebMethod public Seller register(String mail, String log, String pass) {
+		dbManager.open();
+		Seller b=dbManager.register(mail,log,pass);
+		dbManager.close();
+		return b;
+	}
+	
+	
+	@WebMethod public List<Sale> getFavorites(String email) {
+	    return dbManager.getFavorites(email);
+	}
     
+	
+	@WebMethod public void addFavorite(String email, Sale sale) {
+	    dbManager.addFavorite(email, sale);
+	}
+	
+	
+	@WebMethod public boolean isFavorite(String email, Sale s) {
+	    return dbManager.isFavorite(email, s);
+	}
+	
+	@WebMethod public void removeFavorite(String email, Sale s) {
+		dbManager.removeFavorite(email, s);
+	}
+	
+	@WebMethod public void buySale(Sale s, String sellerEmail) {
+		dbManager.buySale(s, sellerEmail);
+	}
+	
+	
+	@WebMethod public List<Sale> getPurchasedSales(String email) {
+	    return dbManager.getPurchasedSales(email);
+	}
 }
-

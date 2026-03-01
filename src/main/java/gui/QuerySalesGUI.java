@@ -14,6 +14,7 @@ import java.util.List;
 import javax.swing.table.DefaultTableModel;
 
 
+
 public class QuerySalesGUI extends JFrame {
 	
 	private static final long serialVersionUID = 1L;
@@ -37,12 +38,18 @@ public class QuerySalesGUI extends JFrame {
 	};
 	private JTextField jTextFieldSearch;
 	
+	private String sellerMail;
 
-	public QuerySalesGUI() {
-		tableProducts.setEnabled(false);
+	
+
+	public QuerySalesGUI(String email) {
+		this.sellerMail=email;
+		this.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+		tableProducts.setEnabled(false); 
 		thisFrame=this;
 		this.getContentPane().setLayout(null);
 		this.setSize(new Dimension(700, 500));
+		this.setLocationRelativeTo(null);
 		this.setTitle(ResourceBundle.getBundle("Etiquetas").getString("QuerySalesGUI.FindProducts"));
 		jLabelProducts.setBounds(52, 108, 427, 16);
 		this.getContentPane().add(jLabelProducts);
@@ -117,23 +124,28 @@ public class QuerySalesGUI extends JFrame {
 		 		
 		 	}
 		 });
+
 		jButtonSearch.setBounds(427, 56, 117, 29);
 		getContentPane().add(jButtonSearch);
 		
 	    
 		tableProducts.addMouseListener(new MouseAdapter() {
-		        @Override
-		        public void mousePressed(MouseEvent mouseEvent) {
+		    @Override
+		    public void mousePressed(MouseEvent mouseEvent) {
+		        if(mouseEvent.getClickCount() == 2) {
+		            JTable table =(JTable) mouseEvent.getSource();
+		            Point point = mouseEvent.getPoint();
+		            int row = table.rowAtPoint(point);
+		            Sale s = (Sale) tableModelProducts.getValueAt(row, 3);
+		            new ShowSaleGUI(s, sellerMail,false);
 		            
-		            if(mouseEvent.getClickCount() == 2)
-		            {
-				        JTable table =(JTable) mouseEvent.getSource();
-		            	Point point = mouseEvent.getPoint();
-				        int row = table.rowAtPoint(point);
-		            	Sale s=(Sale) tableModelProducts.getValueAt(row, 3);
-			            new ShowSaleGUI(s);
-		            }
+		            tableModelProducts.setRowCount(0);
+
+		            jLabelProducts.setText(ResourceBundle.getBundle("Etiquetas").getString("UpdateAfterAction"));
+		            jLabelProducts.setForeground(Color.RED); 
 		        }
-		 });
+		    }
+		});
+		
 	}
 }

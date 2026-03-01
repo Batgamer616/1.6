@@ -62,14 +62,14 @@ public class CreateSaleGUI extends JFrame {
 	private JLabel jLabelMsg = new JLabel();
 	private JLabel jLabelError = new JLabel();
 	private JFrame thisFrame;
-	private final JButton btnNewButton_2 = new JButton("grabar Imagen"); //$NON-NLS-1$ //$NON-NLS-2$
 
 	public CreateSaleGUI(String mail) {
 
 		thisFrame=this;
 		this.sellerMail=mail;
 		this.getContentPane().setLayout(null);
-		this.setSize(new Dimension(604, 370));
+		this.setSize(new Dimension(700, 500)); //604, 370
+		this.setLocationRelativeTo(null);
 		this.setTitle(ResourceBundle.getBundle("Etiquetas").getString("CreateSaleGUI.CreateProduct"));
 
 		jLabelTitle.setBounds(new Rectangle(6, 24, 92, 20));
@@ -81,7 +81,7 @@ public class CreateSaleGUI extends JFrame {
 		scrollPaneEvents.setBounds(new Rectangle(25, 44, 346, 116));
 		jButtonCreate.setFont(new Font("Lucida Grande", Font.BOLD, 15));
 
-		jButtonCreate.setBounds(new Rectangle(100, 222, 216, 41));
+		jButtonCreate.setBounds(new Rectangle(36, 276, 216, 41));
 
 		jButtonCreate.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
@@ -105,13 +105,13 @@ public class CreateSaleGUI extends JFrame {
 					}
 			}
 		});
-		jButtonClose.setBounds(new Rectangle(328, 228, 101, 30));
+		jButtonClose.setBounds(new Rectangle(318, 283, 101, 30));
 		jButtonClose.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				thisFrame.setVisible(false);			}
 		});
 
-		jLabelMsg.setBounds(new Rectangle(26, 275, 377, 20));
+		jLabelMsg.setBounds(new Rectangle(36, 245, 377, 20));
 		jLabelMsg.setForeground(Color.red);
 
 		jLabelError.setBounds(new Rectangle(16, 275, 384, 20));
@@ -188,26 +188,6 @@ public class CreateSaleGUI extends JFrame {
 		panel_1.setBounds(461, 209, 124, 86);
 		getContentPane().add(panel_1);
 		
-		btnNewButton_2.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-			
-				try {
-					BufferedImage img = ImageIO.read(targetFile);
-					
-				    File outputfile = new File(basePath+targetFile.getName());
-
-				   ImageIO.write(img, "png", outputfile);  // ignore returned boolean
-				   System.out.println("file stored "+img);
-				} catch(IOException ex) {
-				 //System.out.println("Write error for " + outputfile.getPath()  ": " + ex.getMessage());
-				  }
-				
-			}
-		});
-		btnNewButton_2.setBounds(137, 350, 117, 29);
-		
-		getContentPane().add(btnNewButton_2);
-		
 		jCalendar.setBounds(new Rectangle(360, 50, 225, 150));
 		this.getContentPane().add(jCalendar, null);
 		
@@ -229,8 +209,6 @@ public class CreateSaleGUI extends JFrame {
 					int monthAct = calendarAct.get(Calendar.MONTH);
 					if (monthAct!=monthAnt) {
 						if (monthAct==monthAnt+2) { 
-							// Si en JCalendar está 30 de enero y se avanza al mes siguiente, devolverá 2 de marzo (se toma como equivalente a 30 de febrero)
-							// Con este código se dejará como 1 de febrero en el JCalendar
 							calendarAct.set(Calendar.MONTH, monthAnt+1);
 							calendarAct.set(Calendar.DAY_OF_MONTH, 1);
 						}
